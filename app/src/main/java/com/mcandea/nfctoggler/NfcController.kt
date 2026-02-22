@@ -30,7 +30,8 @@ object NfcController {
         }
     }
 
-    fun isSupported(): Boolean {
+    fun isSupported(context: Context): Boolean {
+        if (NfcAdapter.getDefaultAdapter(context) == null) return false
         probe()
         return supported
     }

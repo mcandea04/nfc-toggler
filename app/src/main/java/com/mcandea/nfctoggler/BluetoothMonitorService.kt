@@ -42,12 +42,14 @@ class BluetoothMonitorService : Service() {
         }
     }
 
-    private fun onTargetConnected() {
+    private fun onTargetConnected(preserveNfcState: Boolean = true) {
         if (targetConnected) return
         targetConnected = true
         Log.i(TAG, "Target device connected — disabling NFC")
 
-        settings.nfcWasOnBeforeDisable = NfcController.isNfcEnabled(this)
+        if (preserveNfcState) {
+            settings.nfcWasOnBeforeDisable = NfcController.isNfcEnabled(this)
+        }
         NfcController.setNfcEnabled(this, false)
         updateNotification("NFC OFF — connected to ${settings.targetDeviceName}")
     }
@@ -100,7 +102,7 @@ class BluetoothMonitorService : Service() {
             addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         }
-        registerReceiver(btReceiver, filter, RECEIVER_NOT_EXPORTED)
+        registerReceiver(btReceiver, filter, RECEIVER_EXPORTED)
     }
 
     private fun checkAlreadyConnectedDevices() {
@@ -116,7 +118,7 @@ class BluetoothMonitorService : Service() {
                     try {
                         val connected = proxy.connectedDevices.any { it.address == targetAddress }
                         if (connected) {
-                            onTargetConnected()
+                            onTargetConnected(preserveNfcState = false)
                         }
                     } catch (e: SecurityException) {
                         Log.w(TAG, "Missing BLUETOOTH_CONNECT permission", e)
